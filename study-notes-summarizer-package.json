@@ -1,0 +1,26 @@
+{
+  "name": "study-notes-summarizer",
+  "version": "1.0.0",
+  "description": "Web app with an AI agent that summarizes notes from text or PDF to help students study efficiently.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node server.js"
+  },
+  "keywords": [
+    "notes",
+    "summarizer",
+    "students",
+    "pdf",
+    "ai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.77.0",
+    "pdf-parse": "^1.1.1"
+  }
+}

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClearCompress · PDF Compressor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- PDF.js for page rendering -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.min.js"
+      defer
+    ></script>
+    <!-- pdf-lib for PDF creation -->
+    <script
+      src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"
+      defer
+    ></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <h1 class="app-title">ClearCompress</h1>
+        <p class="app-subtitle">
+          Compress PDFs in your browser while keeping them readable.
+        </p>
+      </header>
+
+      <main class="app-main pdf-layout">
+        <section class="glass compressor-card" aria-label="PDF compressor">
+          <div class="section-header">
+            <div>
+              <h2>Upload PDF</h2>
+              <p class="section-subtitle">
+                Your file stays on this device. No upload to any server.
+              </p>
+            </div>
+          </div>
+
+          <label
+            for="pdfInput"
+            class="file-drop"
+            id="fileDropZone"
+            aria-label="Upload PDF file"
+          >
+            <input
+              id="pdfInput"
+              type="file"
+              accept="application/pdf"
+              hidden
+            />
+            <div class="file-drop-inner">
+              <div class="file-icon">📄</div>
+              <div>
+                <p class="file-drop-title">Drop your PDF here</p>
+                <p class="file-drop-subtitle">
+                  or click to browse from your computer
+                </p>
+              </div>
+              <p class="file-drop-hint">Maximum tested size: ~50 MB</p>
+            </div>
+          </label>
+
+          <div class="file-meta" id="fileMeta" hidden>
+            <div class="file-meta-main">
+              <div class="file-meta-name" id="fileName"></div>
+              <div class="file-meta-size">
+                <span id="fileSize"></span>
+                <span class="file-meta-pages" id="pageCount"></span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-xs" id="clearFileButton">
+              Remove
+            </button>
+          </div>
+
+          <div class="controls-grid" aria-label="Compression settings">
+            <div class="field">
+              <div class="field-header">
+                <span class="field-label">Quality</span>
+                <span class="field-badge" id="qualityLabel">Balanced</span>
+              </div>
+              <input
+                type="range"
+                id="qualitySlider"
+                min="0"
+                max="2"
+                step="1"
+                value="1"
+              />
+              <div class="field-hint">
+                Higher quality = larger file. Lower = smaller file.
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <span class="field-label">Resolution</span>
+                <span class="field-value" id="resolutionLabel">135 DPI</span>
+              </div>
+              <div class="chip-row">
+                <button
+                  class="chip is-active"
+                  data-dpi="110"
+                  data-quality-index="0"
+                >
+                  Small
+                </button>
+                <button
+                  class="chip"
+                  data-dpi="135"
+                  data-quality-index="1"
+                >
+                  Balanced
+                </button>
+                <button
+                  class="chip"
+                  data-dpi="180"
+                  data-quality-index="2"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="field-hint">
+                Good readability is usually 120–150 DPI.
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <span class="field-label">Optimize for</span>
+              </div>
+              <div class="chip-row" id="optimizeGroup">
+                <button
+                  class="chip chip-soft is-active"
+                  data-optimize="standard"
+                >
+                  General use
+                </button>
+                <button class="chip chip-soft" data-optimize="screens">
+                  Screens
+                </button>
+                <button class="chip chip-soft" data-optimize="email">
+                  Email sharing
+                </button>
+              </div>
+              <div class="field-hint">
+                Adjusts how aggressively images are downscaled.
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <span class="field-label">Estimated output</span>
+              </div>
+              <div class="pill pill-strong">
+                <span id="estimatedSize">–</span>
+              </div>
+              <div class="field-hint">
+                Actual size may vary based on document content.
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button
+              id="compressButton"
+              class="btn btn-primary"
+              disabled
+            >
+              Compress PDF
+            </button>
+            <button
+              id="downloadButton"
+              class="btn btn-ghost"
+              disabled
+            >
+              Download compressed
+            </button>
+          </div>
+
+          <div
+            class="progress-wrapper"
+            aria-label="Compression progress"
+            aria-live="polite"
+          >
+            <div class="progress-background"></div>
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+
+          <p class="status-text" id="statusText">
+            Select a PDF to get started.
+          </p>
+        </section>
+
+        <aside class="glass info-card" aria-label="Tips for best results">
+          <header class="settings-header">
+            <h2>Tips for clear compression</h2>
+            <span class="settings-hint"
+              >Keep your document readable while shrinking size.</span
+            >
+          </header>
+
+          <ul class="tips-list">
+            <li>
+              <span class="tip-title">Choose “Balanced” for most files</span>
+              <span class="tip-body"
+                >Good mix of clarity and size for reports, notes, and ebooks.</span
+              >
+            </li>
+            <li>
+              <span class="tip-title">Use “Clear” for text-heavy PDFs</span>
+              <span class="tip-body"
+                >Keeps small text sharper while still compressing images.</span
+              >
+            </li>
+            <li>
+              <span class="tip-title">Avoid re-compressing many times</span>
+              <span class="tip-body"
+                >Each extra compression pass lowers quality. Start from the
+                original when possible.</span
+              >
+            </li>
+            <li>
+              <span class="tip-title">All processing is local</span>
+              <span class="tip-body"
+                >Your PDF never leaves this browser tab; useful for private
+                documents.</span
+              >
+            </li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="app-footer">
+        <p>Built with client-side compression for safer PDFs.</p>
+      </footer>
+    </div>
+  </body>
+</html>
